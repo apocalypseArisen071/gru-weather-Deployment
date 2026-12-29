@@ -1,0 +1,12 @@
+services:
+  gru-weather:
+    image: gru-weather:latest
+    build: .
+    container_name: gru-weather
+    volumes: 
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./config.yaml:/app/config.yaml:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: "no"

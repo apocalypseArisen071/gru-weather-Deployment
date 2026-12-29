@@ -1,0 +1,48 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: gru-weather
+
+spec:
+  backoffLimit: 0
+
+  template:
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: gru-weather
+          image: gru-weather:latest
+          imagePullPolicy: Never
+
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+
+            - name: models
+              mountPath: /app/models
+
+            - name: config
+              mountPath: /app/config.yaml
+              readOnly: true
+
+      volumes:
+        - name: data
+          hostPath:
+            path: /home/terochan/gru-weather/data
+            type: DirectoryOrCreate
+
+        - name: models
+          hostPath:
+            path: /home/terochan/gru-weather/models
+            type: DirectoryOrCreate
+
+        - name: config
+          hostPath:
+            path: /home/terochan/gru-weather/config.yaml
+            type: File

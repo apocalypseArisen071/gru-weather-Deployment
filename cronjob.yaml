@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gru-weather
+spec:
+  schedule: "30 8 * * *"
+  timeZone: "Europe/Volgograd"
+
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: gru-weather
+              image: gru-weather:latest
+              imagePullPolicy: Never
+
+              command: ["bash", "run_pipeline.sh"]
+
+              env:
+                - name: PYTHONUNBUFFERED
+                  value: "1"
+
+              volumeMounts:
+                - name: data
+                  mountPath: /app/data
+                - name: models
+                  mountPath: /app/models
+                - name: config
+                  mountPath: /app/config.yaml
+                  readOnly: true
+
+          volumes:
+            - name: data
+              hostPath:
+                path: /home/terochan/gru-weather/data
+                type: DirectoryOrCreate
+
+            - name: models
+              hostPath:
+                path: /home/terochan/gru-weather/models
+                type: DirectoryOrCreate
+
+            - name: config
+              hostPath:
+                path: /home/terochan/gru-weather/config.yaml
+                type: File
